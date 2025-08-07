@@ -1,0 +1,40 @@
+---
+
+## Configure copy of efi partition to second raid1 disk and add auto-sync script
+
+- name: We need rsync for script 90_copy_to_boot_efi2
+  apt:
+    update_cache: yes
+    pkg:
+      - rsync
+
+- name: create vfat filesystem on efi2 partition
+  filesystem:
+    fstype: vfat
+    dev: "{{ ansible_facts.efi2_partition.devicename }}"
+  when: ansible_facts.efi2_partition.devicename != ''
+  
+- name: mount /boot/efi2 
+  mount:
+    path: /boot/efi2
+    src: UUID={{ ansible_facts.efi2_partition.uuid }}
+    fstype: vfat
+    opts: umask=0077
+    state: mounted
+    passno: 1
+  when: ansible_facts.efi2_partition.uuid != ''
+
+- name: Install script /etc/grub.d/90_copy_to_boot_efi2
+  copy:
+    src: "scripts/90_copy_to_boot_efi2"
+    dest: "/etc/grub.d/90_copy_to_boot_efi2"
+    owner: "root"
+    group: "root"
+    mode: "0755"
+  when: ansible_facts.efi2_partition.uuid != ''
+    
+- name: Copy /boot/efi/EFI content
+  shell:
+    cmd: "/etc/grub.d/90_copy_to_boot_efi2"
+    creates: /boot/efi2/EFI
+  when: ansible_facts.efi2_partition.uuid != ''
