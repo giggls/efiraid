@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+
+if mountpoint -q {{ src_mountpoint }} && mountpoint -q {{ dst_mountpoint }} ; then
+        rsync -t --recursive --delete {{ src_mountpoint }} {{ dst_mountpoint }}
+fi
+exit 0

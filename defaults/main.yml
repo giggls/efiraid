@@ -1,0 +1,2 @@
+src_mountpoint: /boot/efi
+dst_mountpoint: /boot/efi2

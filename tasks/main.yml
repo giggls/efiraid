@@ -14,10 +14,10 @@
     dev: "{{ ansible_facts.efi2_partition.devicename }}"
   when: ansible_facts.efi2_partition.devicename != ''
   
-- name: mount /boot/efi2 
+- name: mount dst_mountpoint
   mount:
-    path: /boot/efi2
-    src: UUID={{ ansible_facts.efi2_partition.uuid }}
+    path: "{{ dst_mountpoint }}"
+    src: "UUID={{ ansible_facts.efi2_partition.uuid }}"
     fstype: vfat
     opts: umask=0077
     state: mounted
@@ -25,16 +25,16 @@
   when: ansible_facts.efi2_partition.uuid != ''
 
 - name: Install script /etc/grub.d/90_copy_to_boot_efi2
-  copy:
-    src: "scripts/90_copy_to_boot_efi2"
+  template:
+    src: "90_copy_to_boot_efi2"
     dest: "/etc/grub.d/90_copy_to_boot_efi2"
     owner: "root"
     group: "root"
     mode: "0755"
   when: ansible_facts.efi2_partition.uuid != ''
     
-- name: Copy /boot/efi/EFI content
+- name: Copy src_mountpoint/EFI content
   shell:
     cmd: "/etc/grub.d/90_copy_to_boot_efi2"
-    creates: /boot/efi2/EFI
+    creates: "{{ dst_mountpoint }}/EFI"
   when: ansible_facts.efi2_partition.uuid != ''
