@@ -18,10 +18,3 @@ work:
     - efiraid
 ```
 
-You will likely also need to add something like this to your ansible.cfg:
-
-```
-[defaults]
-library = ./library
-facts_modules = ansible_facts_efi2
-```

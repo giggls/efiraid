@@ -73,12 +73,12 @@ def main():
   module = AnsibleModule(argument_spec={})
 
   facts = {
-    "efi2_partition": {}
+    "partition": {}
   }
-  facts['efi2_partition']['devicename']=find_efi2()
-  facts['efi2_partition']['uuid']=dev2uuid(facts['efi2_partition']['devicename'])
+  facts['partition']['devicename']=find_efi2()
+  facts['partition']['uuid']=dev2uuid(facts['partition']['devicename'])
 
-  module.exit_json(ansible_facts=facts)
+  module.exit_json(efi2=facts)
 
 if __name__ == '__main__':
   main()
